@@ -43,20 +43,16 @@ namespace DayNightTheme
     internal sealed class WindowsSettings
     {
         internal const string Personalize = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
-        internal const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string AppName = "DayNightTheme";
         private const string Apps = "AppsUseLightTheme";
         private const string SystemTheme = "SystemUsesLightTheme";
 
         private readonly string themePath;
         private readonly string preferencesPath;
-        private readonly string startupPath;
 
-        public WindowsSettings(string themePath = Personalize, string preferencesPath = @"Software\DayNightTheme", string startupPath = Run)
+        public WindowsSettings(string themePath = Personalize, string preferencesPath = @"Software\DayNightTheme")
         {
             this.themePath = themePath;
             this.preferencesPath = preferencesPath;
-            this.startupPath = startupPath;
         }
 
         public Schedule Load()
@@ -80,26 +76,6 @@ namespace DayNightTheme
             {
                 key.SetValue("Schedule", string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2}",
                     schedule.Enabled ? 1 : 0, schedule.LightMinute, schedule.DarkMinute));
-            }
-        }
-
-        public bool StartsAtLogin()
-        {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(startupPath))
-                return key != null && key.GetValue(AppName) != null;
-        }
-
-        public void SetStartup(bool enabled, string executablePath)
-        {
-            if (enabled)
-            {
-                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(startupPath))
-                    key.SetValue(AppName, "\"" + executablePath + "\" --tray");
-            }
-            else
-            {
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(startupPath, true))
-                    if (key != null) key.DeleteValue(AppName, false);
             }
         }
 

@@ -42,6 +42,7 @@ namespace DayNightTheme
     internal sealed class TrayApplication : ApplicationContext
     {
         private readonly WindowsSettings settings;
+        private readonly LogonStartup startup = new LogonStartup();
         private readonly EventWaitHandle showSignal;
         private readonly SettingsWindow window;
         private readonly NotifyIcon tray;
@@ -60,7 +61,7 @@ namespace DayNightTheme
             this.showSignal = showSignal;
             schedule = settings.Load();
             icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? (Icon)SystemIcons.Application.Clone();
-            window = new SettingsWindow(schedule, settings.StartsAtLogin());
+            window = new SettingsWindow(schedule, startup.IsEnabled());
             window.Icon = icon;
             window.SaveRequested += Save;
             window.ThemeRequested += SetManualTheme;
@@ -153,7 +154,7 @@ namespace DayNightTheme
             RefreshTheme(DateTime.Now);
             try
             {
-                settings.SetStartup(startAtLogin, Application.ExecutablePath);
+                startup.SetEnabled(startAtLogin, Application.ExecutablePath);
                 window.ShowFeedback("已保存设置。", false);
             }
             catch (Exception error)
